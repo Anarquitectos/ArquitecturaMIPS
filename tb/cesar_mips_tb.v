@@ -1,15 +1,16 @@
 `timescale 1ns/1ps
 
-// Testbench para probar el programa César generado por assembler/code.py.
+// Testbench para probar el programa generado por assembler/ensamblador.py.
 // Ejecutar ModelSim desde la carpeta raíz ArquitecturaMIPS, donde están:
 // instrucciones.txt, memram.txt y registersData.txt.
 
 module cesar_mips_tb;
 
-    // Para el ejemplo "krod Dodq" descifrado con clave 3:
-    // el resultado esperado es "hola Alan", que tiene 9 caracteres.
-    localparam integer LEN = 9;
+    // BEGIN GENERATED CESAR LENGTH
+    localparam integer LEN = 10;
+    // END GENERATED CESAR LENGTH
     localparam integer OUTPUT_START_WORD = 18; // Dirección byte 72 / 4
+    localparam [31:0] COMPLETION_MARKER = 32'h00005A5A;
 
     reg clk;
     reg reset;
@@ -17,6 +18,7 @@ module cesar_mips_tb;
     integer i;
     integer errors;
     integer output_writes;
+    integer cycle;
     reg [7:0] expected [0:LEN-1];
 
     PROCESSOR_MIPS dut (
@@ -36,13 +38,16 @@ module cesar_mips_tb;
         forever #5 clk = ~clk;
     end
 
-    // Contar únicamente las escrituras de salida en RAM[18] en adelante.
-    // Las escrituras de entrada (RAM[0] a RAM[LEN-1]) no se cuentan.
+    // Contar las escrituras en MEM, donde la RAM realmente recibe la dirección.
     always @(posedge clk) begin
-        if (!reset && dut.memWrite &&
-            dut.alu_result[7:2] >= OUTPUT_START_WORD &&
-            dut.alu_result[7:2] < OUTPUT_START_WORD + LEN) begin
-            output_writes = output_writes + 1;
+        if (reset) begin
+            cycle <= 0;
+        end else begin
+            cycle <= cycle + 1;
+            if (dut.memWrite_MEM &&
+                dut.alu_result_MEM[7:2] >= OUTPUT_START_WORD &&
+                dut.alu_result_MEM[7:2] < OUTPUT_START_WORD + LEN)
+                output_writes = output_writes + 1;
         end
     end
 
@@ -85,19 +90,21 @@ module cesar_mips_tb;
     initial begin
         errors = 0;
         output_writes = 0;
+        cycle = 0;
         reset = 1'b1;
 
-        // Texto esperado para descifrar "krod Dodq" con clave 3:
-        // "hola Alan". Cambia estos valores si pruebas otro texto.
-        expected[0] = 8'd104; // h
-        expected[1] = 8'd111; // o
-        expected[2] = 8'd108; // l
-        expected[3] = 8'd97;  // a
-        expected[4] = 8'd32;  // espacio
-        expected[5] = 8'd65;  // A
-        expected[6] = 8'd108; // l
-        expected[7] = 8'd97;  // a
-        expected[8] = 8'd110; // n
+        // BEGIN GENERATED CESAR EXPECTED
+        expected[0] = 8'd67;
+        expected[1] = 8'd65;
+        expected[2] = 8'd66;
+        expected[3] = 8'd69;
+        expected[4] = 8'd32;
+        expected[5] = 8'd66;
+        expected[6] = 8'd65;
+        expected[7] = 8'd76;
+        expected[8] = 8'd76;
+        expected[9] = 8'd79;
+        // END GENERATED CESAR EXPECTED
 
         // Esperar a que terminen los $readmemb iniciales de ROM/RAM/registros.
         #1;
@@ -119,30 +126,41 @@ module cesar_mips_tb;
 
         $display("Iniciando simulacion del programa Cesar...");
         $display("ROM: instrucciones.txt");
-        $display("Se esperan %0d escrituras de salida desde RAM[%0d].",
+        $display("Se esperan %0d escrituras de salida desde RAM[%0d] y la marca de fin.",
                  LEN, OUTPUT_START_WORD);
 
-        // Dar tiempo suficiente para cargar la frase y procesar sus LEN caracteres.
-        // El programa termina en un bucle infinito; el testbench termina
-        // cuando detecta todas las escrituras de salida.
+        // El generador inserta los NOPs de datos y control; el marcador en RAM[63]
+        // señala que el programa terminó de procesar toda la frase.
         i = 0;
-        while (output_writes < LEN && i < 1000) begin
+        while (dut.data_memory.mem[63] !== COMPLETION_MARKER && i < 1000) begin
             @(posedge clk);
             #1;
             i = i + 1;
         end
 
-        if (output_writes < LEN) begin
-            $display("FAIL: tiempo agotado. Solo se detectaron %0d de %0d escrituras.",
-                     output_writes, LEN);
-            $display("Revisa instrucciones.txt, el reset y el contador de programa.");
-            $stop;
+        if (dut.data_memory.mem[63] !== COMPLETION_MARKER) begin
+            $display("FAIL: tiempo agotado. Solo se detectaron %0d escrituras de salida.",
+                     output_writes);
+            $display("Revisa instrucciones.txt, sus NOPs de pipeline y el marcador en RAM[63].");
+            errors = errors + 1;
         end else begin
             check_output();
+            if (output_writes !== LEN) begin
+                $display("FAIL: se detectaron %0d escrituras; se esperaban %0d.",
+                         output_writes, LEN);
+                errors = errors + 1;
+            end else begin
+                $display("PASS: se detectaron las %0d escrituras en la etapa MEM.", LEN);
+            end
             $display("Ciclos observados despues de liberar reset: %0d", i);
             $display("PC al finalizar: %0d", dut.pc_out);
-            $stop;
         end
+
+        if (errors == 0)
+            $display("PASS: el programa Cesar produjo el texto esperado.");
+        else
+            $display("FAIL: %0d verificaciones de Cesar fallaron.", errors);
+        $finish;
     end
 
 endmodule

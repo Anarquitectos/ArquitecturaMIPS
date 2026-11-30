@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 
 module type_i_monocycle_tb;
+    localparam integer INSTRUCTION_COUNT = 12;
     reg clk;
     reg reset;
     integer errors;
@@ -9,7 +10,12 @@ module type_i_monocycle_tb;
     PROCESSOR_MIPS dut (
         .clk(clk),
         .reset(reset),
+        .debug_reg_addr(5'd0),
         .debug_mem_addr(6'd0),
+        .debug_pc(),
+        .debug_inst(),
+        .debug_alu(),
+        .debug_reg_data(),
         .debug_mem_data()
     );
 
@@ -37,13 +43,15 @@ module type_i_monocycle_tb;
         reset  = 1'b1;
 
         #1;  // deja que terminen los $readmemb de los modulos
+        for (i = 0; i < 1024; i = i + 1)
+            dut.instruction_memory.mem[i] = 8'd0;
         $readmemb("instrucciones_tipoI.txt", dut.instruction_memory.mem);
         for (i = 0; i < 32; i = i + 1) dut.register_bank.mem[i] = 32'd0;
         for (i = 0; i < 64; i = i + 1) dut.data_memory.mem[i]   = 32'd0;
 
         #11 reset = 1'b0;            // t = 12 ns
 
-        repeat (9) @(posedge clk);   // 9 instrucciones = 9 flancos
+        repeat (INSTRUCTION_COUNT + 4) @(posedge clk); // instrucciones y drenado del pipeline
         #1;
 
         check_register(5'd0, 32'h00000000);

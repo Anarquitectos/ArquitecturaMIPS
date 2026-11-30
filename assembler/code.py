@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+codigo python que permite ingresar a modo cifrado o decifrado, escribir frase y clave.
+luego genera instrucciones ensamblador necesarias para realizar cifrado o decifrado
+lee las instrucciones en ensamblador y genera las instrucciones mips maquina y las guarda en instrucciones.txt
 cesar_mips_simple.py
 
 Cifra o descifra una frase con Cesar y genera instrucciones MIPS
