@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Datapath del MIPS de 32 bits, formatos de instrucción y códigos de control.">
+    <title>Arquitectura y formatos · MIPS 32</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 z-3 bg-white text-dark p-2" href="#contenido">Saltar al contenido</a>
+    <header class="bg-dark text-white py-3">
+        <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <a class="d-flex align-items-center gap-2 text-white text-decoration-none" href="index.html" aria-label="MIPS 32, inicio"><span class="badge text-bg-primary">M32</span><span class="d-flex flex-column lh-sm"><strong>Bitácora de arquitectura</strong><span class="small text-white-50">Proyecto de microprocesador</span></span></a>
+            <nav class="nav nav-pills flex-wrap gap-1" aria-label="Navegación principal">
+                <a class="nav-link text-white" href="index.html">Inicio</a><a class="nav-link text-white" href="objetivo.html">Proyecto</a><a class="nav-link text-white" href="algoritmo.html">Algoritmo</a><a class="nav-link active" href="diagramas.html" aria-current="page">Arquitectura</a><a class="nav-link text-white" href="pruebas.html">Pruebas</a><a class="nav-link text-white" href="conclusiones.html">Conclusiones</a><a class="nav-link text-white" href="referencias.html">Referencias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container py-4" id="contenido">
+        <section class="p-4 mb-4 bg-white border-start border-4 border-primary rounded shadow-sm">
+            <p class="text-uppercase small fw-semibold text-primary">03 / Hardware</p>
+            <h1>Ruta de datos y lenguaje de máquina</h1>
+            <p>Una vista del datapath, los formatos de 32 bits y las señales que coordinan cada operación.</p>
+        </section>
+
+        <section class="mb-4">
+            <div class="mb-3">
+                <h2>Datapath del procesador</h2>
+                <p>La instrucción atraviesa las etapas del pipeline mientras viajan los datos y las señales de control.</p>
+            </div>
+            <figure class="card p-2">
+                <a href="img/datapath_pipeline_MIPS.png">
+                    <img class="img-fluid" src="img/datapath_pipeline_MIPS.png" alt="Diagrama completo del datapath MIPS de 32 bits con pipeline">
+                </a>
+                <figcaption class="figure-caption p-2 mb-0">Datapath MIPS de 32 bits implementado en el proyecto. Selecciona la imagen para abrirla a tamaño completo.</figcaption>
+            </figure>
+        </section>
+
+        <section class="mb-4">
+            <div class="mb-3">
+                <h2>Unidad de control</h2>
+                <p>La CONTROL_UNIT decodifica el opcode y genera las señales principales del datapath. Después, ALU_CONTROL combina ALUOp y funct para seleccionar la operación de la ALU mediante ALUctl.</p>
+            </div>
+            <figure class="card p-2">
+                <a href="img/unidad-control.png">
+                    <img class="img-fluid" src="img/unidad-control.png" alt="Diagrama de la unidad de control, sus señales principales y la selección de operación de la ALU">
+                </a>
+                <figcaption class="figure-caption p-2 mb-0">Decodificación de instrucciones y señales de control, con la tabla de CONTROL_UNIT y la relación entre ALUOp, funct y ALUctl. Selecciona la imagen para verla a tamaño completo.</figcaption>
+            </figure>
+        </section>
+
+        <section class="mb-4">
+            <div class="mb-3">
+                <h2>Instrucciones implementadas</h2>
+                <p>En el formato R, el opcode identifica la familia y <code>funct</code> selecciona la operación específica.</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Tipo</th><th>Instrucción</th><th>Opcode / funct</th><th>ALUOp</th><th>ALUctl</th><th>Operación</th></tr></thead>
+                    <tbody>
+                        <tr><td>R</td><td><code>add $rd, $rs, $rt</code></td><td>00 / 20</td><td>010</td><td>0010</td><td>Suma los registros fuente.</td></tr>
+                        <tr><td>R</td><td><code>addu $rd, $rs, $rt</code></td><td>00 / 21</td><td>010</td><td>0010</td><td>Suma sin signo.</td></tr>
+                        <tr><td>R</td><td><code>sub $rd, $rs, $rt</code></td><td>00 / 22</td><td>010</td><td>0110</td><td>Resta los registros fuente.</td></tr>
+                        <tr><td>R</td><td><code>subu $rd, $rs, $rt</code></td><td>00 / 23</td><td>010</td><td>0110</td><td>Resta sin signo.</td></tr>
+                        <tr><td>R</td><td><code>and $rd, $rs, $rt</code></td><td>00 / 24</td><td>010</td><td>0000</td><td>AND bit a bit.</td></tr>
+                        <tr><td>R</td><td><code>or $rd, $rs, $rt</code></td><td>00 / 25</td><td>010</td><td>0001</td><td>OR bit a bit.</td></tr>
+                        <tr><td>R</td><td><code>xor $rd, $rs, $rt</code></td><td>00 / 26</td><td>010</td><td>0011</td><td>XOR bit a bit.</td></tr>
+                        <tr><td>R</td><td><code>nor $rd, $rs, $rt</code></td><td>00 / 27</td><td>010</td><td>1100</td><td>NOR bit a bit.</td></tr>
+                        <tr><td>R</td><td><code>slt $rd, $rs, $rt</code></td><td>00 / 2A</td><td>010</td><td>0111</td><td>Escribe 1 si <code>rs &lt; rt</code> con signo.</td></tr>
+                        <tr><td>I</td><td><code>addi $rt, $rs, imm</code></td><td>08</td><td>000</td><td>0010</td><td>Suma registro e inmediato con signo.</td></tr>
+                        <tr><td>I</td><td><code>addiu $rt, $rs, imm</code></td><td>09</td><td>000</td><td>0010</td><td>Suma registro e inmediato.</td></tr>
+                        <tr><td>I</td><td><code>slti $rt, $rs, imm</code></td><td>0A</td><td>011</td><td>0111</td><td>Compara menor que con signo.</td></tr>
+                        <tr><td>I</td><td><code>andi $rt, $rs, imm</code></td><td>0C</td><td>100</td><td>0000</td><td>AND con inmediato extendido con ceros.</td></tr>
+                        <tr><td>I</td><td><code>ori $rt, $rs, imm</code></td><td>0D</td><td>101</td><td>0001</td><td>OR con inmediato extendido con ceros.</td></tr>
+                        <tr><td>I</td><td><code>xori $rt, $rs, imm</code></td><td>0E</td><td>110</td><td>0011</td><td>XOR con inmediato extendido con ceros.</td></tr>
+                        <tr><td>I</td><td><code>lui $rt, imm</code></td><td>0F</td><td>111</td><td>1000</td><td>Coloca el inmediato en los 16 bits altos.</td></tr>
+                        <tr><td>I</td><td><code>lw $rt, off($rs)</code></td><td>23</td><td>000</td><td>0010</td><td>Calcula dirección y carga una palabra.</td></tr>
+                        <tr><td>I</td><td><code>sw $rt, off($rs)</code></td><td>2B</td><td>000</td><td>0010</td><td>Calcula dirección y guarda una palabra.</td></tr>
+                        <tr><td>I</td><td><code>beq $rs, $rt, label</code></td><td>04</td><td>001</td><td>0110</td><td>Salta si los registros son iguales.</td></tr>
+                        <tr><td>J</td><td><code>j label</code></td><td>02</td><td>—</td><td>—</td><td>Salto incondicional.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>En las instrucciones I, <code>ALUSrc = 1</code> selecciona el inmediato como segundo operando de la ALU.</p>
+        </section>
+
+        <section class="mb-4">
+            <div class="mb-3">
+                <h2>Formato de una instrucción MIPS</h2>
+                <p>Los campos ocupan en conjunto 32 bits. El color ayuda a distinguir su función.</p>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <article class="card p-3 h-100">
+                    <h3>Tipo R · registros</h3>
+                    <div class="row g-1 mb-3" aria-label="Formato R: opcode 6, rs 5, rt 5, rd 5, shamt 5, funct 6 bits">
+                        <div class="col-2 border rounded p-2 text-center bg-primary-subtle"><span>opcode</span><small class="d-block">6 bits</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-secondary-subtle"><span>rs</span><small class="d-block">5</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-success-subtle"><span>rt</span><small class="d-block">5</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-info-subtle"><span>rd</span><small class="d-block">5</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-warning-subtle"><span>shamt</span><small class="d-block">5</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-danger-subtle"><span>funct</span><small class="d-block">6</small></div>
+                    </div>
+                    <p>Ejemplo: <code>add $t0, $t1, $t2</code></p>
+                    <p><code>rs</code> y <code>rt</code> son fuentes; <code>rd</code> es destino; <code>funct</code> determina la función.</p>
+                </article>
+                <article class="card p-3 h-100">
+                    <h3>Tipo I · inmediato</h3>
+                    <div class="row g-1 mb-3" aria-label="Formato I: opcode 6, rs 5, rt 5, inmediato 16 bits">
+                        <div class="col-2 border rounded p-2 text-center bg-primary-subtle"><span>opcode</span><small class="d-block">6 bits</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-secondary-subtle"><span>rs</span><small class="d-block">5</small></div>
+                        <div class="col-2 border rounded p-2 text-center bg-success-subtle"><span>rt</span><small class="d-block">5</small></div>
+                        <div class="col-6 border rounded p-2 text-center bg-warning-subtle"><span>inmediato</span><small class="d-block">16 bits</small></div>
+                    </div>
+                    <p>Ejemplo: <code>addi $t0, $t1, 5</code></p>
+                    <p>El inmediato representa una constante, desplazamiento de memoria o desplazamiento relativo de branch.</p>
+                </article>
+                <article class="card p-3 h-100">
+                    <h3>Tipo J · salto</h3>
+                    <div class="row g-1 mb-3" aria-label="Formato J: opcode 6 y dirección 26 bits">
+                        <div class="col-2 border rounded p-2 text-center bg-primary-subtle"><span>opcode</span><small class="d-block">6 bits</small></div>
+                        <div class="col-10 border rounded p-2 text-center bg-info-subtle"><span>dirección</span><small class="d-block">26 bits</small></div>
+                    </div>
+                    <p>Ejemplo: <code>j ciclo</code></p>
+                    <p>El opcode identifica el salto y el campo restante señala su destino en el programa.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="mb-4">
+            <div class="mb-3">
+                <h2>Señales que seleccionan la operación</h2>
+                <p>La unidad de control produce ALUOp; el control de ALU genera el código final ALUctl.</p>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="card p-3 h-100">
+                    <h3>ALUOp · 3 bits</h3>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle"><thead><tr><th>ALUOp</th><th>Función</th></tr></thead><tbody>
+                            <tr><td><code>000</code></td><td>Suma (ADD), por ejemplo en LW/SW.</td></tr>
+                            <tr><td><code>001</code></td><td>Resta para comparar en BEQ.</td></tr>
+                            <tr><td><code>010</code></td><td>Instrucción tipo R; se consulta funct.</td></tr>
+                            <tr><td><code>011</code></td><td>SLT inmediato (SLTI).</td></tr>
+                            <tr><td><code>100</code></td><td>AND.</td></tr>
+                            <tr><td><code>101</code></td><td>OR.</td></tr>
+                            <tr><td><code>110</code></td><td>XOR.</td></tr>
+                            <tr><td><code>111</code></td><td>LUI.</td></tr>
+                        </tbody></table>
+                    </div>
+                </div>
+                <div class="card p-3 h-100">
+                    <h3>ALUctl · 4 bits</h3>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle"><thead><tr><th>ALUctl</th><th>Operación</th></tr></thead><tbody>
+                            <tr><td><code>0010</code></td><td>ADD</td></tr>
+                            <tr><td><code>0110</code></td><td>SUB</td></tr>
+                            <tr><td><code>0000</code></td><td>AND</td></tr>
+                            <tr><td><code>0001</code></td><td>OR</td></tr>
+                            <tr><td><code>0111</code></td><td>SLT</td></tr>
+                            <tr><td><code>0011</code></td><td>XOR</td></tr>
+                            <tr><td><code>1100</code></td><td>NOR</td></tr>
+                            <tr><td><code>1000</code></td><td>LUI · desplazamiento de 16 bits</td></tr>
+                        </tbody></table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-top bg-light mt-5"><div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><p class="mb-0">MIPS 32 · Proyecto académico</p><p class="mb-0"><a href="index.html">Volver al inicio</a></p></div></footer>
+</body>
+</html>

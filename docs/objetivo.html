@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Objetivos y componentes del procesador MIPS de 32 bits implementado en HDL.">
+    <title>Objetivo del proyecto · MIPS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 z-3 bg-white text-dark p-2" href="#contenido">Saltar al contenido</a>
+    <header class="bg-dark text-white py-3">
+        <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <a class="d-flex align-items-center gap-2 text-white text-decoration-none" href="index.html"><span class="badge text-bg-primary">MIPS</span><span class="d-flex flex-column lh-sm"><strong>Arquitectura de computadoras</strong><span class="small text-white-50">Proyecto de microprocesador</span></span></a>
+            <nav class="nav nav-pills flex-wrap gap-1" aria-label="Navegación principal">
+                <a class="nav-link text-white" href="index.html">Inicio</a><a class="nav-link active" href="objetivo.html" aria-current="page">Objetivo</a><a class="nav-link text-white" href="algoritmo.html">Algoritmo</a><a class="nav-link text-white" href="diagramas.html">Arquitectura</a><a class="nav-link text-white" href="pruebas.html">Pruebas</a><a class="nav-link text-white" href="conclusiones.html">Conclusiones</a><a class="nav-link text-white" href="referencias.html">Referencias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container py-4" id="contenido">
+        <section class="p-4 mb-4 bg-white border-start border-4 border-primary rounded shadow-sm">
+            <p class="text-uppercase small fw-semibold text-primary">Objetivo del proyecto</p>
+            <h1>Construir y validar un sistema MIPS de 32 bits</h1>
+            <p>
+                El procesador debe poder ensamblar un programa, cargar sus instrucciones
+                en memoria y ejecutarlo. La implementación se realiza en HDL y se valida
+                en simulación antes de utilizarla en la tarjeta DE10-Lite.
+            </p>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Objetivo funcional</h2>
+            <p>
+                Diseñar un algoritmo que utilice ciclos, decisiones y accesos de lectura
+                y escritura a memoria (<code>lw</code> y
+                <code>sw</code>). Como equipo elegimos el cifrado
+                César: un programa en Python genera instrucciones MIPS para cifrar o
+                descifrar una frase. La demostración reúne instrucciones de tipo R, I y J.
+            </p>
+            <p>
+                También se busca tener listo el proyecto de Quartus para la DE10-Lite
+                y observar en los displays de la tarjeta las letras procesadas.
+            </p>
+        </section>
+
+        <section class="mb-4">
+            <h2>Componentes del procesador</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr><th>Componente</th><th>Función</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Sumador</td><td>Calcula direcciones siguientes, incluyendo el avance del PC de cuatro bytes.</td></tr>
+                        <tr><td>ALU</td><td>Realiza operaciones aritméticas, lógicas y comparaciones.</td></tr>
+                        <tr><td>Unidad de control</td><td>Interpreta el opcode y genera señales para el datapath.</td></tr>
+                        <tr><td>Multiplexores</td><td>Seleccionan qué dato pasa a cada entrada, por ejemplo un registro o un inmediato.</td></tr>
+                        <tr><td>PC</td><td>Contiene la dirección de la instrucción actual; las instrucciones avanzan en direcciones de byte de cuatro en cuatro.</td></tr>
+                        <tr><td>RAM</td><td>Memoria de datos con 64 palabras de 32 bits. Se limpia para iniciar la ejecución.</td></tr>
+                        <tr><td>Banco de registros</td><td>32 registros de 32 bits para guardar operandos y resultados.</td></tr>
+                        <tr><td>ROM</td><td>Almacena hasta 256 instrucciones de 32 bits. Cada instrucción se guarda como cuatro bytes de 8 bits en orden little-endian.</td></tr>
+                        <tr><td>ShiftLeft</td><td>Desplaza una palabra de 32 bits dos posiciones a la izquierda para formar direcciones de control.</td></tr>
+                        <tr><td>SignExt</td><td>Extiende un inmediato de 16 bits a 32 bits, copiando el signo o rellenando con ceros según la instrucción.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Pipeline y buffers</h2>
+            <p>
+                El procesador divide el trabajo en cinco etapas: búsqueda de instrucción
+                (IF), decodificación y lectura de registros (ID), ejecución en la ALU
+                (EX), acceso a memoria (MEM) y escritura del resultado (WB).
+            </p>
+            <p>
+                Entre las etapas se encuentran los buffers <code>IF/ID</code>,
+                <code>ID/EX</code>, <code>EX/MEM</code> y
+                <code>MEM/WB</code>. Guardan la instrucción, los operandos
+                y las señales de control para que cada etapa continúe trabajando en el
+                siguiente ciclo.
+            </p>
+            <p>
+                Las dependencias entre instrucciones y los saltos requieren insertar NOPs.
+                El ensamblador del proyecto realiza esa inserción para que los datos estén
+                disponibles cuando una instrucción los necesita.
+            </p>
+        </section>
+    </main>
+
+    <footer class="border-top bg-light mt-5"><div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><p class="mb-0">Proyecto de Arquitectura de computadoras</p><p class="mb-0"><a href="index.html">Inicio</a></p></div></footer>
+</body>
+</html>
