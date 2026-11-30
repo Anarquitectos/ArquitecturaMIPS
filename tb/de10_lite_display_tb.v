@@ -62,6 +62,7 @@ module de10_lite_display_tb;
 
         force dut.pc_val = 32'd40;
         force dut.inst_val = {6'b000010, 26'd7};
+        dut.cpu.data_memory.mem[63] = 32'h00005A5A;
 
         wait (dut.result_done === 1'b1);
         repeat (20) @(posedge clk);

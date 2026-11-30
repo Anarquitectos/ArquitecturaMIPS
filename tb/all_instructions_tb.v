@@ -51,7 +51,12 @@ module all_instructions_tb;
         reset = 1'b1;
 
         #1;
+        // Limpia toda la ROM a 0 antes de cargar el programa
+        for (i = 0; i < 1024; i = i + 1)
+            dut.instruction_memory.mem[i] = 8'd0;
+
         $readmemb("instrucciones_completas.txt", dut.instruction_memory.mem);
+
         for (i = 0; i < 32; i = i + 1)
             dut.register_bank.mem[i] = 32'd0;
         for (i = 0; i < 64; i = i + 1)
@@ -59,36 +64,40 @@ module all_instructions_tb;
 
         #11 reset = 1'b0;
 
-        repeat (32) begin
+        // 45 ciclos para completar las 40 instrucciones + drenado del pipeline
+        repeat (45) begin
             @(posedge clk);
             #1;
             cycle = cycle + 1;
-            $display("CICLO %0d  PC=%0d  IR=%h  ALU=%h",
+            $display("CICLO %0d  PC=%0d  IF_IR=%h  ID_IR=%h  EX_ALU=%h",
                      cycle,
                      dut.pc_out,
                      dut.instruction,
+                     dut.im_out_ID,
                      dut.alu_result);
         end
 
-        check_register(5'd1,  32'd10,     "ADDI");
+        check_register(5'd1,  32'd10,       "ADDI");
         check_register(5'd2,  32'hFFFFFFFD, "ADDIU");
-        check_register(5'd3,  32'd7,      "ADD");
-        check_register(5'd4,  32'd7,      "ADDU");
-        check_register(5'd5,  32'd13,     "SUB");
-        check_register(5'd6,  32'd13,     "SUBU");
-        check_register(5'd7,  32'd8,      "AND");
+        check_register(5'd3,  32'd7,        "ADD");
+        check_register(5'd4,  32'd7,        "ADDU");
+        check_register(5'd5,  32'd13,       "SUB");
+        check_register(5'd6,  32'd13,       "SUBU");
+        check_register(5'd7,  32'd8,        "AND");
         check_register(5'd8,  32'hFFFFFFFF, "OR");
-        check_register(5'd11, 32'd1,      "SLT");
-        check_register(5'd12, 32'd20,     "BEQ no tomado");
-        check_register(5'd13, 32'd0,      "BEQ tomado (skip)");
-        check_register(5'd14, 32'd240,    "ORI");
-        check_register(5'd15, 32'd15,     "XORI");
-        check_register(5'd18, 32'd25,     "J destino");
+        check_register(5'd21, 32'hFFFFFFF7, "XOR");
+        check_register(5'd10, 32'd0,        "NOR");
+        check_register(5'd11, 32'd1,        "SLT");
+        check_register(5'd13, 32'd0,        "ANDI / BEQ skip");
+        check_register(5'd14, 32'd240,      "ORI");
+        check_register(5'd15, 32'd15,       "XORI");
         check_register(5'd16, 32'h12340000, "LUI");
-        check_register(5'd19, 32'd100,    "LW");
+        check_register(5'd19, 32'd100,      "LW / SW");
+        check_register(5'd12, 32'd20,       "BEQ no tomado");
+        check_register(5'd18, 32'd25,       "J destino");
 
         if (errors == 0)
-            $display("PASS: todas las instrucciones implementadas fueron probadas.");
+            $display("PASS: todas las instrucciones implementadas fueron probadas en pipeline.");
         else
             $display("FAIL: %0d verificaciones fallaron.", errors);
 

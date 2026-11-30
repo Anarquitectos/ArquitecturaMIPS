@@ -26,7 +26,7 @@ encuentre `instrucciones.txt` y `registersData.txt`.
 
 ```text
 vlog -work work src/datapath/*.v src/control/*.v src/processor_top.v tb/type_r_monocycle_tb.v
-vsim -c -lib work type_r_monocycle_tb -do "run -all; quit -f"
+vsim -c -lib work type_r_monocycle_tb -do "run -allñ"
 ```
 
 Para abrir las señales de la ALU en el Wave de ModelSim:
