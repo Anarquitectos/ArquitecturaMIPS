@@ -28,4 +28,5 @@ vlog -work work \
     tb/cesar_mips_tb.v
 
 vsim -lib work cesar_mips_tb
+do {tb/cesar_mips_tb_wave.do}
 run -all

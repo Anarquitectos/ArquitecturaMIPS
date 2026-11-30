@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Datapath del MIPS de 32 bits, formatos de instrucción y códigos de control.">
+    <meta name="description" content="Datapath MIPS de 32 bits, formatos, control y mapas del banco de registros y la memoria de datos.">
     <title>Arquitectura y formatos · MIPS 32</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 </head>
@@ -164,6 +164,73 @@
                         </tbody></table>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section class="mb-4" aria-labelledby="mapa-registros">
+            <div class="mb-3">
+                <h2 id="mapa-registros">Mapeo del banco de registros</h2>
+                <p>El banco contiene 32 registros de 32 bits. R0 se lee siempre como cero y no acepta escrituras; el ensamblador del proyecto reconoce 19 alias, indicados en la tabla.</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                    <thead><tr><th>Registro</th><th>Alias MIPS</th><th>En REGS</th><th>Uso en el sistema / algoritmo César</th></tr></thead>
+                    <tbody>
+                        <tr><td>R0</td><td><code>$zero</code></td><td>Sí</td><td>Constante 0 por hardware; las escrituras se ignoran.</td></tr>
+                        <tr><td>R1</td><td><code>$at</code></td><td>No</td><td>Reservado; disponible para pruebas.</td></tr>
+                        <tr><td>R2–R3</td><td><code>$v0–$v1</code></td><td>No</td><td>Registros de retorno estándar; disponibles para pruebas de hardware y testbenches.</td></tr>
+                        <tr><td>R4–R7</td><td><code>$a0–$a3</code></td><td>No</td><td>Registros de argumentos estándar; disponibles para pruebas de hardware y testbenches.</td></tr>
+                        <tr><td>R8</td><td><code>$t0</code></td><td>Sí</td><td>Carácter original leído de RAM mediante <code>$s0</code>.</td></tr>
+                        <tr><td>R9</td><td><code>$t1</code></td><td>Sí</td><td>Carácter convertido temporalmente a mayúscula.</td></tr>
+                        <tr><td>R10</td><td><code>$t2</code></td><td>Sí</td><td>Bandera temporal para comparaciones de rango.</td></tr>
+                        <tr><td>R11</td><td><code>$t3</code></td><td>Sí</td><td>Carácter desplazado que se guarda en el buffer de salida.</td></tr>
+                        <tr><td>R12</td><td><code>$t4</code></td><td>Sí</td><td>Máscara temporal que conserva mayúsculas/minúsculas.</td></tr>
+                        <tr><td>R13</td><td><code>$t5</code></td><td>Sí</td><td>Temporal disponible; no se usa en el algoritmo César actual.</td></tr>
+                        <tr><td>R14</td><td><code>$t6</code></td><td>Sí</td><td>Temporal para cargar cada carácter ASCII antes de guardarlo en RAM.</td></tr>
+                        <tr><td>R15</td><td><code>$t7</code></td><td>Sí</td><td>Temporal disponible; no se usa en el algoritmo César actual.</td></tr>
+                        <tr><td>R16</td><td><code>$s0</code></td><td>Sí</td><td>Puntero de byte <code>ptr</code>; avanza de 4 en 4 porque RAM se direcciona por palabras.</td></tr>
+                        <tr><td>R17</td><td><code>$s1</code></td><td>Sí</td><td>Límite del recorrido: cuatro veces la longitud de la frase.</td></tr>
+                        <tr><td>R18</td><td><code>$s2</code></td><td>Sí</td><td>Clave de desplazamiento César, de 0 a 25.</td></tr>
+                        <tr><td>R19</td><td><code>$s3</code></td><td>Sí</td><td>Máscara <code>0xFFFFFFDF</code> para limpiar el bit 5 y convertir a mayúscula.</td></tr>
+                        <tr><td>R20</td><td><code>$s4</code></td><td>Sí</td><td>Registro guardado disponible; no se usa en el algoritmo César actual.</td></tr>
+                        <tr><td>R21</td><td><code>$s5</code></td><td>Sí</td><td>Constante 1 usada al evaluar comparaciones y saltos.</td></tr>
+                        <tr><td>R22</td><td><code>$s6</code></td><td>Sí</td><td>Constante 26 para envolver el desplazamiento al inicio o fin del alfabeto.</td></tr>
+                        <tr><td>R23</td><td><code>$s7</code></td><td>Sí</td><td>Código ASCII de <code>'Z'</code> (90), límite superior alfabético.</td></tr>
+                        <tr><td>R24</td><td><code>$t8</code></td><td>Sí</td><td>Constante <code>0x20</code>, bit que diferencia mayúsculas y minúsculas en ASCII.</td></tr>
+                        <tr><td>R25</td><td><code>$t9</code></td><td>Sí</td><td>Diferencia <code>ptr - fin</code> al descifrar y valor del marcador de término <code>0x5A5A</code>.</td></tr>
+                        <tr><td>R26–R27</td><td><code>$k0–$k1</code></td><td>No</td><td>No utilizados en esta versión; no se implementan rutinas de kernel.</td></tr>
+                        <tr><td>R28</td><td><code>$gp</code></td><td>No</td><td>No utilizado en esta versión.</td></tr>
+                        <tr><td>R29</td><td><code>$sp</code></td><td>No</td><td>No utilizado; el programa actual no usa pila.</td></tr>
+                        <tr><td>R30</td><td><code>$fp</code></td><td>No</td><td>No utilizado en esta versión.</td></tr>
+                        <tr><td>R31</td><td><code>$ra</code></td><td>No</td><td>No utilizado; el programa actual no usa llamadas a subrutinas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="alert alert-info mb-0" role="note">
+                <strong>Alias aceptados por el ensamblador:</strong>
+                <code>$zero</code>, <code>$t0–$t9</code> y <code>$s0–$s7</code>. Se convierten a sus índices físicos R0–R31 y se insertan en los campos de registro de la instrucción. La búsqueda es exacta: la notación numérica (<code>$8</code>), otros alias (<code>$a0</code>, <code>$sp</code>, etc.) y las mayúsculas (<code>$T0</code>) no están definidos y no se aceptan. Para habilitar los 32 registros en el ensamblador habría que ampliar <code>REGS</code> con los alias estándar restantes y los alias numéricos <code>$0–$31</code>; esa ampliación no está activa en la versión actual.
+            </div>
+        </section>
+
+        <section class="mb-4" aria-labelledby="mapa-ram">
+            <div class="mb-3">
+                <h2 id="mapa-ram">Mapeo de la memoria de datos</h2>
+                <p>La RAM tiene 64 palabras de 32 bits (256 bytes). El procesador toma <code>alu_result_MEM[7:2]</code> como índice de palabra: equivale a dividir la dirección de byte entre 4.</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                    <thead><tr><th>Palabras RAM</th><th>Direcciones de byte</th><th>Tamaño</th><th>Uso</th></tr></thead>
+                    <tbody>
+                        <tr><td>RAM[0]–RAM[16]</td><td><code>0x00–0x40</code> (0–64)</td><td>17 palabras</td><td>Buffer de entrada. Cada palabra contiene un carácter ASCII en sus 8 bits bajos.</td></tr>
+                        <tr><td>RAM[17]</td><td><code>0x44</code> (68)</td><td>1 palabra</td><td>Palabra separadora reservada, sin uso asignado en el programa César.</td></tr>
+                        <tr><td>RAM[18]–RAM[34]</td><td><code>0x48–0x88</code> (72–136)</td><td>17 palabras</td><td>Buffer de salida; comienza en <code>OUT_OFFSET = 72</code> (<code>0x48</code>). Cada palabra almacena un carácter ASCII en los 8 bits bajos.</td></tr>
+                        <tr><td>RAM[35]–RAM[62]</td><td><code>0x8C–0xF8</code> (140–248)</td><td>28 palabras</td><td>Espacio libre para variables o datos de programas futuros.</td></tr>
+                        <tr><td>RAM[63]</td><td><code>0xFC</code> (252)</td><td>1 palabra</td><td>Marcador de finalización: el programa escribe <code>0x00005A5A</code> para indicar que terminó.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="alert alert-secondary mb-0" role="note">
+                <strong>Interfaz DE10-Lite:</strong> al detectar el marcador en RAM[63], el wrapper captura RAM[18]–RAM[34] mediante el puerto de depuración de memoria. En la vista de texto (<code>SW[3:1] = 101</code>) presenta hasta seis caracteres en HEX5–HEX0 y desplaza la frase si es más larga; <code>LEDR[8]</code> indica que el resultado ya fue capturado. Esta interfaz usa el puerto de depuración, no direcciones de memoria mapeadas a periféricos (MMIO).
             </div>
         </section>
     </main>
