@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Conclusiones del equipo sobre el diseño de un procesador MIPS de 32 bits.">
+    <title>Conclusiones · MIPS 32</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 z-3 bg-white text-dark p-2" href="#contenido">Saltar al contenido</a>
+    <header class="bg-dark text-white py-3">
+        <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <a class="d-flex align-items-center gap-2 text-white text-decoration-none" href="index.html" aria-label="MIPS 32, inicio"><span class="badge text-bg-primary">M32</span><span class="d-flex flex-column lh-sm"><strong>Bitácora de arquitectura</strong><span class="small text-white-50">Proyecto de microprocesador</span></span></a>
+            <nav class="nav nav-pills flex-wrap gap-1" aria-label="Navegación principal">
+                <a class="nav-link text-white" href="index.html">Inicio</a><a class="nav-link text-white" href="objetivo.html">Proyecto</a><a class="nav-link text-white" href="algoritmo.html">Algoritmo</a><a class="nav-link text-white" href="diagramas.html">Arquitectura</a><a class="nav-link text-white" href="pruebas.html">Pruebas</a><a class="nav-link active" href="conclusiones.html" aria-current="page">Conclusiones</a><a class="nav-link text-white" href="referencias.html">Referencias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container py-4" id="contenido">
+        <section class="p-4 mb-4 bg-white border-start border-4 border-primary rounded shadow-sm">
+            <p class="text-uppercase small fw-semibold text-primary">05 / Cierre</p>
+            <h1>Lo que aprendimos al construirlo.</h1>
+            <p>El proyecto reunió diseño digital, programación, simulación y trabajo en equipo en un sistema que puede observarse en funcionamiento.</p>
+        </section>
+
+        <section class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+            <article class="card p-3 h-100">
+                <span class="badge text-bg-primary mb-2 align-self-start" aria-hidden="true">AG</span>
+                <h3>Arturo Garza Sanchez Villela</h3>
+                <p>Aprendí sobre cada uno de los elementos del Microprocesador MIPS, la relaciones que se tienen entre cada uno de ellos y como en conjunto son capaces de ejecutar las instrucciones implementadas. Aprendí tambien sobre el uso de tarjetas de desarrollo y el programa Quartus, me pareció interesante saber las similitudes que tiene con la programación en Arduino y también lso aspectos a tener en cuenta una vez se implementa en hardware real un diseño. Aprendí sobre como Quartus interpreta el codigo y asigna dentro de la tarjeta los recursos dependiendo de lo que se necesita y como se interprete el codigo de descripción de hardware. También aprendí a mayor profundidad el uso de Github usando organizaciones y proyectos, asi como sobre la planeación de un proyecto para permitir un desarrollo más ágil y organizado. Me pareció dificil seguir con la planeación y se tuvieron que hacer cambios, también encontré dificultad en hacer pruebas a un proyecto mucho más grande y comprendí la gran ventaja del uso de testbenches para comprobar sin necesidad de cálculos manuales el funcionamiento del microprocesador.</p>
+            </article>
+            <article class="card p-3 h-100">
+                <span class="badge text-bg-primary mb-2 align-self-start" aria-hidden="true">JP</span>
+                <h3>Jose Manuel Ponce Martinez</h3>
+                <p>Durante este proyecto aprendí mucho más acerca de cómo funcionan los componentes del hardware y su descripción dentro del lenguaje Verilog. Asimismo, pude desarrollar y validar las instrucciones de salto incondicional tipo Jump (j), que redirigen el flujo de datos hacia una dirección en específico, así como los saltos condicionales (branch), que permiten tomar decisiones para repetir o finalizar una secuencia de instrucciones. Por otro lado, el proyecto se desarrollo mediante GitHub que aunque al inicio tenía poca experiencia con la plataforma o basicamente nula, trabajar en equipo aquí me empujo a conocerla más de cerca y comprender su funcionamiento en la práctica, Finalmente, la transición de un procesador monociclo a un pipeline de 5 etapas nos obligó a cuidar detalladamente la sincronización entre el datapath y la unidad de control para asegurar que cada instrucción se ejecutara en el ciclo que deberia.</p>
+            </article>
+            <article class="card p-3 h-100">
+                <span class="badge text-bg-primary mb-2 align-self-start" aria-hidden="true">VG</span>
+                <h3>Valeria Catarina Gallegos Goncalves</h3>
+                <p>Durante este proyecto aprendi varios temas, incluyendo el uso de Git en equipo. Ya lo habia utilizado anteriormente pero no de forma tan formal, tampoco nunca habia utilizado Git Hub Pages, fue interesante aprender que la informacion que tenga en un repositorio la puedo hostear en una pagina web de una manera bastante sencilla. </p>
+            </article>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Conclusión del equipo</h2>
+            <p>
+                Construir un MIPS segmentado requiere cuidar tanto la lógica de cada
+                instrucción como las dependencias entre etapas. La simulación y los
+                NOPs permiten comprobar el comportamiento esperado; la DE10-Lite añade
+                una demostración tangible. El resultado es una experiencia práctica
+                sobre cómo se representan, controlan y ejecutan las operaciones de un
+                procesador.
+            </p>
+        </section>
+    </main>
+
+    <footer class="border-top bg-light mt-5"><div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><p class="mb-0">MIPS 32 · Proyecto académico</p><p class="mb-0"><a href="index.html">Volver al inicio</a></p></div></footer>
+</body>
+</html>

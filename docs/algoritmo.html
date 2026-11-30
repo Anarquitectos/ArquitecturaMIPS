@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Descripción del algoritmo César y del programa Python que genera instrucciones MIPS.">
+    <title>Algoritmo implementado · Cifrado César</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 z-3 bg-white text-dark p-2" href="#contenido">Saltar al contenido</a>
+    <header class="bg-dark text-white py-3">
+        <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <a class="d-flex align-items-center gap-2 text-white text-decoration-none" href="index.html"><span class="badge text-bg-primary">MIPS</span><span class="d-flex flex-column lh-sm"><strong>Arquitectura de computadoras</strong><span class="small text-white-50">Proyecto de microprocesador</span></span></a>
+            <nav class="nav nav-pills flex-wrap gap-1" aria-label="Navegación principal">
+                <a class="nav-link text-white" href="index.html">Inicio</a><a class="nav-link text-white" href="objetivo.html">Objetivo</a><a class="nav-link active" href="algoritmo.html" aria-current="page">Algoritmo</a><a class="nav-link text-white" href="diagramas.html">Arquitectura</a><a class="nav-link text-white" href="pruebas.html">Pruebas</a><a class="nav-link text-white" href="conclusiones.html">Conclusiones</a><a class="nav-link text-white" href="referencias.html">Referencias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container py-4" id="contenido">
+        <section class="p-4 mb-4 bg-white border-start border-4 border-primary rounded shadow-sm">
+            <p class="text-uppercase small fw-semibold text-primary">Programa de demostración</p>
+            <h1>Algoritmo implementado: Cifrado César</h1>
+            <p>
+                El programa toma una frase, una clave y un modo de operación. Primero
+                genera código fuente MIPS; después el ensamblador lo transforma en
+                instrucciones de máquina para el procesador del proyecto.
+            </p>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>¿Qué es el cifrado César?</h2>
+            <p>
+                Es un cifrado por sustitución: cada letra se desplaza una cantidad fija
+                de lugares en el alfabeto. Si el desplazamiento sobrepasa la Z, continúa
+                desde la A. Para descifrar se resta la clave y, si el resultado queda
+                antes de la A, se vuelve al final del alfabeto.
+            </p>
+            <p>
+                El programa conserva las mayúsculas y minúsculas. Los espacios, números
+                y signos de puntuación se copian sin aplicarles el desplazamiento.
+            </p>
+            <p><strong>Ejemplo:</strong> con clave 4, <code>CABE BALLO</code> se cifra como <code>GEFI FEPPS</code>. Al descifrar <code>GEFI FEPPS</code> con la misma clave, se obtiene <code>CABE BALLO</code>.</p>
+        </section>
+
+        <section class="mb-4">
+            <h2>Datos y validaciones</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Dato</th><th>Regla aplicada</th></tr></thead>
+                    <tbody>
+                        <tr><td>Modo</td><td>Puede ser <code>cifrar</code> o <code>descifrar</code>.</td></tr>
+                        <tr><td>Frase</td><td>Debe contener de 1 a 17 caracteres.</td></tr>
+                        <tr><td>Caracteres</td><td>Se admite ASCII de 7 bits; no se admiten acentos ni ñ.</td></tr>
+                        <tr><td>Clave</td><td>Debe ser un número entre 0 y 25.</td></tr>
+                        <tr><td>Entrada FPGA</td><td>Al descifrar, el programa también acepta bytes ASCII escritos como grupos de 8 bits.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-4">
+            <h2>Constantes del programa</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Constante</th><th>Valor</th><th>Uso</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>MAX_CHARS</code></td><td>17</td><td>Número máximo de caracteres que puede procesar el programa.</td></tr>
+                        <tr><td><code>OUT_OFFSET</code></td><td>72 bytes</td><td>Desplazamiento desde el puntero donde comienza la frase de salida; corresponde a RAM[18].</td></tr>
+                        <tr><td><code>COMPLETION_MARKER</code></td><td><code>0x5A5A</code></td><td>Valor que se guarda en RAM[63] para avisar que terminó la ejecución.</td></tr>
+                        <tr><td><code>ASM_FILE</code></td><td><code>assembler/ensamblador.asm</code></td><td>Archivo fuente MIPS que escribe el generador.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-4">
+            <h2>Funciones de Python</h2>
+            <p>El script divide la lectura, validación, conversión y generación del programa en funciones:</p>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Función</th><th>Responsabilidad</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>obtener_argumentos</code></td><td>Define las opciones <code>--modo</code>, <code>--frase</code> y <code>--clave</code>.</td></tr>
+                        <tr><td><code>obtener_datos</code></td><td>Usa los argumentos recibidos o pregunta los datos por consola. Al descifrar, también puede reconocer una entrada de bytes binarios de la FPGA.</td></tr>
+                        <tr><td><code>decodificar_salida_fpga</code></td><td>Quita espacios de la entrada, comprueba grupos completos de 8 bits y convierte cada byte a ASCII. Rechaza bytes fuera del rango ASCII.</td></tr>
+                        <tr><td><code>validar_datos</code></td><td>Comprueba longitud de frase, rango ASCII y valor de la clave.</td></tr>
+                        <tr><td><code>cesar_py</code></td><td>Calcula en Python el resultado esperado; para descifrar usa la clave en sentido inverso.</td></tr>
+                        <tr><td><code>generar_asm</code></td><td>Construye las instrucciones para cargar datos, recorrer la frase, cifrar o descifrar y marcar el fin.</td></tr>
+                        <tr><td><code>guardar_asm</code></td><td>Crea la carpeta de destino si hace falta y escribe las instrucciones en el archivo ASM.</td></tr>
+                        <tr><td><code>main</code></td><td>Coordina las funciones, imprime los códigos ASCII y el resultado esperado, y guarda el programa generado.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-4">
+            <h2>Flujo de los programas</h2>
+            <ol class="row row-cols-1 row-cols-md-2 g-3 list-unstyled">
+                <li class="card p-3">
+                    <span class="badge text-bg-primary mb-2 align-self-start">1</span>
+                    <h3>Leer los datos</h3>
+                    <p><code>cesar.py</code> recibe argumentos o pregunta el modo, la frase y la clave.</p>
+                </li>
+                <li class="card p-3">
+                    <span class="badge text-bg-primary mb-2 align-self-start">2</span>
+                    <h3>Validar y calcular</h3>
+                    <p>Comprueba las restricciones y calcula en Python el resultado esperado del cifrado o descifrado.</p>
+                </li>
+                <li class="card p-3">
+                    <span class="badge text-bg-primary mb-2 align-self-start">3</span>
+                    <h3>Generar el ASM</h3>
+                    <p>Escribe en <code>assembler/ensamblador.asm</code> las instrucciones MIPS del programa.</p>
+                </li>
+                <li class="card p-3">
+                    <span class="badge text-bg-primary mb-2 align-self-start">4</span>
+                    <h3>Ensamblar y simular</h3>
+                    <p><code>ensamblador.py</code> codifica las instrucciones, agrega NOPs, simula el programa y prepara la ROM.</p>
+                </li>
+                <li class="card p-3">
+                    <span class="badge text-bg-primary mb-2 align-self-start">5</span>
+                    <h3>Probar en hardware</h3>
+                    <p>ModelSim o Quartus carga la imagen y el procesador ejecuta el algoritmo en el datapath MIPS.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Pseudocódigo de <code>cesar.py</code></h2>
+            <pre class="bg-light border rounded p-3 mb-3 overflow-auto"><code>INICIO
+    obtener modo, frase y clave
+
+    SI modo es descifrar:
+        si la frase parece una secuencia de bits:
+            comprobar que tenga grupos completos de 8 bits
+            convertir cada byte a ASCII
+
+    validar:
+        1 &lt;= longitud de frase &lt;= 17
+        cada caracter pertenece a ASCII
+        0 &lt;= clave &lt;= 25
+
+    calcular resultado esperado en Python:
+        si modo es descifrar:
+            clave = -clave
+        para cada letra:
+            base = 65 si es mayúscula, 97 si es minúscula
+            nuevo_codigo = (codigo - base + clave) MOD 26 + base
+        conservar los caracteres que no son letras
+
+    generar instrucciones MIPS:
+        cargar frase y constantes
+        recorrer cada caracter
+        cifrar o descifrar letras
+        guardar salida y marca de término
+
+    escribir instrucciones en assembler/ensamblador.asm
+FIN</code></pre>
+        </section>
+
+        <section class="mb-4">
+            <h2>Cómo se construye el programa MIPS</h2>
+            <p>
+                Cada carácter se convierte a su valor ASCII y se carga en
+                <code>$t6</code>. El generador alterna las instrucciones
+                <code>addi</code>, <code>ori</code> y
+                <code>addiu</code>, y guarda cada palabra en RAM con
+                <code>sw</code>.
+            </p>
+            <p>Después inicializa registros con las direcciones, la clave y las constantes del algoritmo:</p>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Registro</th><th>Uso</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>$s0</code></td><td>Puntero que comienza en cero y avanza cuatro bytes por carácter.</td></tr>
+                        <tr><td><code>$s1</code></td><td>Fin de la frase, calculado como cuatro por la cantidad de caracteres.</td></tr>
+                        <tr><td><code>$s2</code></td><td>Clave del cifrado o descifrado.</td></tr>
+                        <tr><td><code>$t8</code> / <code>$s3</code></td><td>El bit 5 (32) y su máscara para revisar las letras sin distinguir mayúsculas.</td></tr>
+                        <tr><td><code>$s5</code></td><td>Constante 1 usada en comparaciones.</td></tr>
+                        <tr><td><code>$s6</code></td><td>Longitud del alfabeto: 26.</td></tr>
+                        <tr><td><code>$s7</code></td><td>Valor ASCII de Z: 90.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Pseudocódigo del ciclo MIPS</h2>
+            <pre class="bg-light border rounded p-3 mb-3 overflow-auto"><code>ciclo:
+    caracter = lw RAM[$s0]
+    original = caracter
+    letra = caracter AND mascara_mayusculas
+
+    si letra &lt; 'A' o letra &gt; 'Z':
+        ir a guardar
+
+    si modo es cifrar:
+        resultado = letra + clave
+        si resultado &gt; 'Z':
+            resultado = resultado - 26
+    si modo es descifrar:
+        resultado = letra - clave
+        si resultado &lt; 'A':
+            resultado = resultado + 26
+
+    restaurar mayuscula/minuscula del original
+
+guardar:
+    sw resultado en RAM[$s0 + 72]
+    $s0 = $s0 + 4
+    si $s0 != $s1:
+        j ciclo
+
+fin:
+    RAM[63] = 0x5A5A
+detener:
+    j detener</code></pre>
+            <p>
+                Para conservar el caso de la letra, el programa compara el carácter
+                original con su versión temporal en mayúsculas mediante XOR; conserva
+                el bit 5 con AND y lo combina con el resultado con OR.
+            </p>
+        </section>
+
+        <section class="mb-4">
+            <h2>Distribución de los datos</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>RAM</th><th>Contenido</th><th>Dirección usada</th></tr></thead>
+                    <tbody>
+                        <tr><td>RAM[0] a RAM[16]</td><td>Frase de entrada, un carácter por palabra.</td><td>0 a 64 bytes</td></tr>
+                        <tr><td>RAM[18] a RAM[34]</td><td>Frase transformada.</td><td>Desplazamiento 72 bytes desde el puntero.</td></tr>
+                        <tr><td>RAM[63]</td><td>Marca <code>0x5A5A</code> para indicar que terminó el algoritmo.</td><td>252 bytes</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                El programa se queda en un salto a sí mismo después de escribir la marca.
+                Así, el testbench y el wrapper de la FPGA pueden detectar que el procesamiento terminó.
+            </p>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Ensamblado, NOPs y archivos generados</h2>
+            <p>
+                <code>ensamblador.py</code> lee el archivo ASM, reconoce las instrucciones
+                soportadas, traduce registros y etiquetas a campos de máquina y calcula
+                los offsets de los branches. Al ajustar el programa, también actualiza
+                las direcciones de las etiquetas.
+            </p>
+            <p>Como el procesador no tiene forwarding ni interlocks, el ensamblador inserta:</p>
+            <ul>
+                <li>Hasta tres NOPs para separar instrucciones con dependencias de datos.</li>
+                <li>Tres instrucciones de demora después de cada <code>beq</code>.</li>
+                <li>Un NOP después de cada <code>j</code> y tres NOPs al inicio de sus destinos.</li>
+            </ul>
+            <p>
+                <code>instrucciones.txt</code> guarda cada palabra en cuatro bytes little-endian
+                y completa la ROM hasta 256 instrucciones. También se genera
+                <code>instrucciones.mif</code>; con <code>--quartus</code> se actualiza la copia
+                de la carpeta de Quartus. La simulación Python informa la marca escrita en RAM[63]
+                y actualiza la longitud y los caracteres esperados en
+                <code>tb/cesar_mips_tb.v</code>.
+            </p>
+        </section>
+
+        <section class="card p-3 mb-4">
+            <h2>Ejecutar desde la carpeta raíz del proyecto</h2>
+            <pre class="bg-light border rounded p-3 mb-3 overflow-auto"><code>python assembler/cesar.py --modo cifrar --frase "CABE BALLO" --clave 4
+python assembler/ensamblador.py</code></pre>
+            <p>Para descifrar el resultado anterior, proporciona el texto cifrado:</p>
+            <pre class="bg-light border rounded p-3 mb-3 overflow-auto"><code>python assembler/cesar.py --modo descifrar --frase "GEFI FEPPS" --clave 4
+python assembler/ensamblador.py</code></pre>
+            <p>Para generar también las imágenes de Quartus:</p>
+            <pre class="bg-light border rounded p-3 mb-3 overflow-auto"><code>python assembler/ensamblador.py --quartus</code></pre>
+        </section>
+    </main>
+
+    <footer class="border-top bg-light mt-5"><div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><p class="mb-0">Proyecto de Arquitectura de computadoras</p><p class="mb-0"><a href="index.html">Inicio</a></p></div></footer>
+</body>
+</html>

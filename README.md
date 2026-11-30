@@ -91,6 +91,26 @@ un consumidor puede leer un valor antiguo antes de que su productor llegue a
 WB. `LW` seguido de una instruccion que use su destino requiere el mismo
 espaciado.
 
+## Simulacion del programa Cesar
+
+`tb/cesar_mips_tb.do` compila y ejecuta el testbench de Cesar. Antes de
+ejecutarlo, cambia el directorio de trabajo de ModelSim a la raiz del
+proyecto, donde `instrucciones.txt`, `registersData.txt` y `memram.txt` se
+leen mediante `$readmemb`:
+
+```text
+cd {C:/ruta/al/proyecto}
+do {tb/cesar_mips_tb.do}
+```
+
+Tambien puedes abrir el archivo `.do` desde la interfaz de ModelSim despues
+de cambiar el directorio de trabajo a la raiz del proyecto.
+
+Al ejecutar `python assembler/ensamblador.py` despues de generar un programa
+Cesar con `assembler/cesar.py`, el ensamblador actualiza en
+`tb/cesar_mips_tb.v` la longitud y los caracteres esperados segun la simulacion
+del programa.
+
 Los saltos tambien requieren cuidado: `BEQ` se resuelve en MEM y no se anulan
 las instrucciones que ya entraron al pipeline; en esta implementacion se
 ejecutan tres instrucciones posteriores como delay slots. `J` se selecciona
