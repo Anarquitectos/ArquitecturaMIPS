@@ -20,13 +20,20 @@ Proyecto de arquitectura de computadoras para la implementación de un microproc
 
 ## Simulacion de instrucciones tipo R
 
-El banco de pruebas `tb/type_r_monocycle_tb.v` ejecuta `add`, `sub`, `and`,
-`or` y `slt`. ModelSim debe iniciarse desde la raiz del proyecto para que
-encuentre `instrucciones.txt` y `registersData.txt`.
+El banco de pruebas tb/type_r_monocycle_tb.v fue adaptado a la latencia del pipeline de 5 etapas (15 ciclos de reloj para completar las etapas EX y WB de todas las operaciones) y ejecuta add, sub, and, or y slt.
+
+Requisitos de archivos en la raíz del proyecto:
+
+registersData.txt: 32 líneas de 32 bits en binario con los operandos iniciales R1 = 10 (00000000000000000000000000001010) y R2 = 3 (00000000000000000000000000000011). El testbench recarga este archivo inmediatamente después de soltar el reset.
+
+instrucciones.txt: 1024 líneas de 8 bits (Little-Endian) que incluyen 3 NOPs después de ADD y 3 NOPs después de SUB para evitar riesgos de datos (RAW hazards) antes de llegar a Write-Back.
+
+ModelSim debe iniciarse desde la raíz del proyecto:
 
 ```text
-vlog -work work src/datapath/*.v src/control/*.v src/processor_top.v tb/type_r_monocycle_tb.v
-vsim -c -lib work type_r_monocycle_tb -do "run -allñ"
+vlib work
+vlog -work work src/datapath/*.v src/control/*.v src/pipeline/*.v src/processor_top.v tb/type_r_monocycle_tb.v
+vsim -c -lib work type_r_monocycle_tb -do "run -all; quit -f"
 ```
 
 Para abrir las señales de la ALU en el Wave de ModelSim:
@@ -38,26 +45,17 @@ do {tb/type_r_wave.do}
 
 ## Prueba completa de instrucciones
 
-El banco de pruebas `tb/all_instructions_tb.v` prueba las instrucciones
-implementadas: todas las operaciones tipo R (ADD, ADDU, SUB, SUBU, AND, OR,
-XOR, NOR y SLT), las operaciones tipo I disponibles (ADDI, ADDIU, SLTI,
-ANDI, ORI, XORI y LUI), BEQ, J, LW y SW.
+El banco de pruebas tb/all_instructions_tb.v fue adaptado al pipeline ampliando la ventana de simulación a 45 ciclos de reloj y limpiando la ROM a cero antes de cargar el programa. Verifica todas las instrucciones implementadas: operaciones tipo R (ADD, ADDU, SUB, SUBU, AND, OR, XOR, NOR, SLT), operaciones tipo I (ADDI, ADDIU, SLTI, ANDI, ORI, XORI, LUI), BEQ, J, LW y SW.
 
-El programa de prueba se carga desde
-`instrucciones_completas.txt`. El testbench inicializa los registros y la RAM
-antes de ejecutar el programa. Para ejecutar la prueba desde el directorio
-raiz del proyecto:
+El programa de prueba se carga desde instrucciones_completas.txt (160 bytes / 40 instrucciones que incluyen el espaciado de NOPs para hazards RAW, 3 delay slots tras BEQ, 1 delay slot tras J y un bucle final de detención). Para ejecutar la prueba desde el directorio raíz del proyecto:
 
 ```text
 vlib work
-vlog -work work src/datapath/adder.v src/datapath/alu.v src/datapath/mux.v src/datapath/pc.v src/datapath/ram.v src/datapath/register_bank.v src/datapath/rom.v src/datapath/shiftLeft.v src/datapath/signExt.v src/control/alu_control.v src/control/control_unit.v src/processor_top.v tb/all_instructions_tb.v
+vlog -work work src/datapath/*.v src/control/*.v src/pipeline/*.v src/processor_top.v tb/all_instructions_tb.v
 vsim -c -lib work all_instructions_tb -do "run -all; quit -f"
 ```
 
-La salida de consola muestra el estado de cada ciclo y una linea `PASS` o
-`FAIL` por verificacion. Tambien se imprime el resumen final
-`PASS: todas las instrucciones implementadas fueron probadas.` cuando no hay
-errores.
+La salida de consola muestra el estado de cada ciclo (PC, IF_IR, ID_IR, EX_ALU) y una línea PASS o FAIL por verificación, finalizando con "PASS: todas las instrucciones implementadas fueron probadas en pipeline.".
 
 Para visualizar las instrucciones y los datos internos en el Wave de
 ModelSim:
@@ -65,22 +63,20 @@ ModelSim:
 ```text
 vsim -lib work all_instructions_tb
 do {tb/all_instructions_wave.do}
-run 320 ns
+run 460 ns
 ```
 
 ## Prueba del pipeline de cinco etapas
 
-`tb/pipeline_full_tb.v` carga un programa autocontenido en la ROM de la
-simulacion y verifica las nueve operaciones tipo R, las siete tipo I, `LW`,
-`SW`, `BEQ` tomado/no tomado y `J`. Comprueba resultados del banco de registros
-y RAM, instrucciones que deben omitirse, y cuenta ciclos donde hay trabajo
-simultaneo en IF, ID, EX, MEM y WB.
+tb/pipeline_full_tb.v carga un programa autocontenido directamente en la ROM de la simulación mediante load_instruction y verifica las nueve operaciones tipo R, las siete tipo I, LW, SW, BEQ tomado/no tomado y J. Comprueba resultados del banco de registros y RAM, instrucciones que deben omitirse, y cuenta ciclos donde hay actividad simultánea en IF, ID, EX, MEM y WB.
 
-Ejecutar desde la raiz con ModelSim:
+(Nota: Asegúrate de tener un archivo instrucciones.txt de 1024 líneas en ceros en la raíz para evitar advertencias iniciales de $readmemb antes de que el testbench inyecte las instrucciones).
+
+Ejecutar desde la raíz con ModelSim:
 
 ```text
 vlib work
-vlog -work work src/datapath/adder.v src/datapath/alu.v src/datapath/mux.v src/datapath/pc.v src/datapath/ram.v src/datapath/register_bank.v src/datapath/rom.v src/datapath/shiftLeft.v src/datapath/signExt.v src/control/alu_control.v src/control/control_unit.v src/pipeline/if_id.v src/pipeline/id_ex.v src/pipeline/ex_mem.v src/pipeline/mem_wb.v src/processor_top.v tb/pipeline_full_tb.v
+vlog -work work src/datapath/*.v src/control/*.v src/pipeline/*.v src/processor_top.v tb/pipeline_full_tb.v
 vsim -c -lib work pipeline_full_tb -do "run -all; quit -f"
 ```
 
@@ -120,19 +116,9 @@ camino secuencial se omitan.
 
 ## NOPs y capacidad de instrucciones
 
-`assembler/code.py` inserta automaticamente los NOPs para dependencias RAW,
-tres NOPs despues de cada `BEQ`, uno despues de cada `J` y tres NOPs al inicio
-de cada destino `J` para proteger dependencias que cruzan el salto. Al finalizar
-escribe la marca `0x5A5A` en RAM[63]; el wrapper la detecta, captura el texto y
-enciende LEDR8. Genera `instrucciones.txt` para simulacion y
-`quartus/instrucciones.mif` para inicializar la ROM en Quartus. Tambien recalcula
-las etiquetas y offsets. Esto no reemplaza forwarding ni una unidad de deteccion
-de hazards.
+assembler/code.py inserta automáticamente los NOPs para dependencias RAW, tres NOPs después de cada BEQ, uno después de cada J y tres NOPs al inicio de cada destino J para proteger dependencias que cruzan el salto. Al finalizar escribe la marca 0x5A5A en RAM[63]; el wrapper la detecta, captura el texto y enciende LEDR8. Genera instrucciones.txt para simulación y quartus/instrucciones.mif para inicializar la ROM en Quartus, recalculando etiquetas y offsets.
 
-La ROM de instrucciones ahora admite 256 palabras (1024 bytes), igual que el
-limite `MAX_INSTR` del ensamblador; el test valida que el programa maximo
-generado quepa. Ejecuta las pruebas Python con
-`python -m unittest assembler.test_code`.
+La ROM de instrucciones admite 256 palabras (1024 bytes), igual que el límite MAX_INSTR del ensamblador.
 
 ## Mostrar el resultado en la DE10-Lite
 
@@ -146,8 +132,7 @@ El reloj del procesador es automatico y lento: coloca `SW0` en ON para
 ejecutar y en OFF para pausar. El divisor por defecto cambia el nivel del reloj
 cada 5 ms, asi que produce un flanco ascendente cada 10 ms (aproximadamente
 100 instrucciones por segundo). Se puede ajustar con el parametro
-`CLOCK_DIVIDER_COUNT` del wrapper. `SW9` sigue siendo el reset y `LEDR8` se
-enciende cuando termina el programa y se captura el resultado.
+`CLOCK_DIVIDER_COUNT` del wrapper. `SW9` funciona como `reset` síncrono/asíncrono limpiando el PC, el Banco de Registros, la RAM y la captura de texto; `LEDR8` se enciende cuando termina el programa y el resultado está listo en los displays.
 
 El mismo display muestra la salida de cifrado o descifrado: genera y carga el
 programa de cifrado para ver el texto cifrado; despues genera/carga el programa
@@ -157,9 +142,11 @@ se limpia, por lo que el display no conserva ambos textos simultaneamente. La
 DE10-Lite solo puede mostrar seis caracteres a la vez y el alfabeto de 7
 segmentos representa algunas letras de forma aproximada.
 
-El test del wrapper puede ejecutarse desde la raiz con:
+Simulación del Wrapper de Display
+El testbench tb/de10_lite_display_tb.v verifica la pausa/reanudación del reloj con SW0, la detección de la marca de término 32'h00005A5A en RAM[63], la captura de la cadena "HOLA" desde RAM[18..21] (cargada después de desactivar el reset) y su decodificación en 7 segmentos sobre HEX5..HEX2. Puede ejecutarse desde la raíz con:
 
 ```text
-vlog -work work src/datapath/adder.v src/datapath/alu.v src/datapath/mux.v src/datapath/pc.v src/datapath/ram.v src/datapath/register_bank.v src/datapath/rom.v src/datapath/shiftLeft.v src/datapath/signExt.v src/control/alu_control.v src/control/control_unit.v src/pipeline/if_id.v src/pipeline/id_ex.v src/pipeline/ex_mem.v src/pipeline/mem_wb.v src/processor_top.v src/de10_lite_top.v tb/de10_lite_display_tb.v
+vlib work
+vlog -work work src/datapath/*.v src/control/*.v src/pipeline/*.v src/processor_top.v src/de10_lite_top.v tb/de10_lite_display_tb.v
 vsim -c -lib work de10_lite_display_tb -do "run -all; quit -f"
 ```
